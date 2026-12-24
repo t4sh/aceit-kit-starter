@@ -1,3 +1,6 @@
+const assets = require('./scripts/component-assets.cjs');
+const recipes = require('./scripts/collections.cjs');
+const sections = require('./scripts/sections.cjs');
 const markdownIt = require('markdown-it');
 const site = require('./src/_data/site.js');
 const pageIdentity = require('./src/_lib/page-identity.js');
@@ -13,6 +16,13 @@ function sitePath(value) {
 }
 
 module.exports = function (eleventyConfig) {
+  recipes.register(eleventyConfig);
+  eleventyConfig.addFilter('componentAssets', assets.componentAssets);
+  eleventyConfig.on('eleventy.before', sections.reload);
+  eleventyConfig.addFilter('sectionInput', sections.validate);
+  eleventyConfig.addFilter('sectionPath', sections.sectionPath);
+  eleventyConfig.addFilter('resolveSection', sections.resolveSection);
+
   eleventyConfig.addGlobalData('build', {
     id:
       process.env.COMMIT_SHA ||
@@ -25,6 +35,17 @@ module.exports = function (eleventyConfig) {
   // html: false — markdown authors cannot inject raw HTML. Flip to true only
   // when every markdown source (frontmatter, _data, *.md) is trusted.
   const md = markdownIt({ html: false, linkify: true, typographer: true });
+  // Markdown links need the same project prefix as links in Nunjucks layouts.
+  md.core.ruler.after('inline', 'collection_links', ({ tokens, env }) => {
+    if (!env?.collectionKind || !site.pathPrefix) return;
+    for (const token of tokens) {
+      for (const child of token.children || []) {
+        const attr = child.type === 'image' ? 'src' : 'href';
+        const url = child.attrGet(attr);
+        if (url) child.attrSet(attr, sitePath(url));
+      }
+    }
+  });
   eleventyConfig.setLibrary('md', md);
 
   // -- Passthrough copy ------------------------------------------------------

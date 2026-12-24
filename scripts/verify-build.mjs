@@ -1,22 +1,28 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { minimal } from './lib/mode.mjs';
+import { checkLinks } from './check-links.cjs';
 
 const outputRoot = path.resolve(process.env.ELEVENTY_OUTPUT_DIR || 'out');
 const prefix = (process.env.ELEVENTY_PATH_PREFIX || '').replace(/^\/+|\/+$/g, '');
 const baseUrl = String(process.env.SITE_BASE_URL || '').replace(/\/+$/, '');
 const indexable = process.env.SITE_INDEXABLE === 'true';
-const canonicalRoutes = new Map([
-  ['index.html', '/'],
-  ['about/index.html', '/about/'],
-  ['sections/index.html', '/sections/'],
-  ['examples/fieldnotes/index.html', '/examples/fieldnotes/'],
-]);
+const canonicalRoutes = new Map(
+  minimal
+    ? [['index.html', '/']]
+    : [
+        ['index.html', '/'],
+        ['about/index.html', '/about/'],
+        ['sections/index.html', '/sections/'],
+        ['examples/fieldnotes/index.html', '/examples/fieldnotes/'],
+      ]
+);
 const required = [
   ...canonicalRoutes.keys(),
   '404.html',
   'robots.txt',
   'sitemap.xml',
-  'assets/downloads/fieldnotes',
+  ...(minimal ? [] : ['assets/downloads/fieldnotes']),
 ];
 const failures = [];
 
@@ -31,12 +37,6 @@ function walk(directory) {
   });
 }
 
-function attributeValues(html, attribute) {
-  return [...html.matchAll(new RegExp(`\\b${attribute}=["']([^"']+)["']`, 'gi'))].map(
-    (match) => match[1]
-  );
-}
-
 function metaContent(html, key) {
   const tag = (html.match(/<meta\b[^>]*>/gi) || []).find((value) =>
     new RegExp(`(?:property|name)=["']${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["']`, 'i').test(
@@ -47,6 +47,7 @@ function metaContent(html, key) {
 }
 
 if (fs.existsSync(outputRoot)) {
+  failures.push(...checkLinks(outputRoot, { prefix }));
   for (const file of walk(outputRoot).filter((item) => item.endsWith('.html'))) {
     const html = fs.readFileSync(file, 'utf8');
     const relative = path.relative(outputRoot, file).split(path.sep).join('/');
@@ -58,20 +59,6 @@ if (fs.existsSync(outputRoot)) {
       failures.push(`${relative}: unresolved template value`);
     }
     if (/javascript\s*:/i.test(html)) failures.push(`${relative}: executable URL found`);
-
-    for (const value of [...attributeValues(html, 'href'), ...attributeValues(html, 'src')]) {
-      if (!value.startsWith('/') || value.startsWith('//')) continue;
-      if (prefix && !value.startsWith(`/${prefix}/`) && value !== `/${prefix}`) {
-        failures.push(`${relative}: unprefixed internal URL ${value}`);
-      }
-      const assetIndex = value.indexOf('/assets/');
-      if (assetIndex !== -1) {
-        const asset = value.slice(assetIndex + 1).split(/[?#]/)[0];
-        if (!fs.existsSync(path.join(outputRoot, asset))) {
-          failures.push(`${relative}: missing referenced asset ${asset}`);
-        }
-      }
-    }
 
     const canonical =
       html.match(/<link\b[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)/i)?.[1] || '';

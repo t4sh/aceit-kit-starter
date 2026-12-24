@@ -139,16 +139,18 @@ html.dark {
   --font-heading: Georgia, ui-serif, serif;
 }
 
-.fieldnotes:has(#style-ink:checked) {
-  color-scheme: dark;
-  --surface: oklch(0.23 0.04 250);
-  --surface-container: oklch(0.3 0.051 247);
-  --on-surface: oklch(0.95 0.026 232);
-  --on-surface-variant: oklch(0.81 0.037 235);
-  --primary: oklch(0.84 0.109 174);
-  --on-primary: oklch(0.23 0.043 245);
-  --primary-container: oklch(0.36 0.048 237);
-  --outline: oklch(0.69 0.07 224);
-  --outline-variant: oklch(0.43 0.066 233);
-  --font-heading: ui-sans-serif, sans-serif;
+@media screen {
+  .fieldnotes:has(#style-ink:checked) {
+    color-scheme: dark;
+    --surface: oklch(0.23 0.04 250);
+    --surface-container: oklch(0.3 0.051 247);
+    --on-surface: oklch(0.95 0.026 232);
+    --on-surface-variant: oklch(0.81 0.037 235);
+    --primary: oklch(0.84 0.109 174);
+    --on-primary: oklch(0.23 0.043 245);
+    --primary-container: oklch(0.36 0.048 237);
+    --outline: oklch(0.69 0.07 224);
+    --outline-variant: oklch(0.43 0.066 233);
+    --font-heading: ui-sans-serif, sans-serif;
+  }
 }

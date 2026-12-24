@@ -32,36 +32,16 @@ Possible add-ons:
 
 - `docs/DOCS-FOLDER-CONVENTION.md`
 - `scripts/check-docs-folders.mjs`
-- `npm run check:docs-folders`
+- A command to validate the folder layout
 - A pre-commit or CI guard once the convention matters
 
-### 2. Visual regression harness
+### 2. Extend visual coverage
 
-For UI-heavy sites, add an opt-in Playwright + pixelmatch visual workflow.
+The [existing visual checks](../README.md#quality-and-production-checks) use Playwright and pixelmatch. Extend the route list in [check-visual.mjs](../scripts/check-visual.mjs) when you add a layout worth tracking.
 
-Recommended shape:
+### 3. Extend social previews
 
-- `visual/baselines/`
-- `visual/_current/` and `visual/_diff/` ignored by git
-- `npm run visual:capture`
-- `npm run visual:update`
-- `npm run visual:diff`
-- CI workflow gated by an explicit label such as `visual-regression`
-
-Keep this out of the default starter because it adds browser dependencies and baseline maintenance.
-
-### 3. SEO and social preview pipeline
-
-For public production sites, add generated metadata rather than hand-authoring every tag.
-
-Recommended shape:
-
-- Central `site` data with `baseUrl`, name, default description, and default image
-- `normalize_path`-based canonical URL generation
-- Default Open Graph and Twitter Card tags in `base.njk`
-- Optional JSON-LD data blocks per page type
-- Optional `og:generate` script for 1200×630 share images
-- Optional `check:og-images` drift guard when titles or routes change
+The starter already generates metadata and social images. Use the [production checks](../README.md#quality-and-production-checks) when a route, page title, or description changes. Add page-specific structured data for new content types as needed.
 
 ### 4. CSP and template-safety hardening
 
@@ -132,12 +112,16 @@ Use Eleventy `setServerOptions({ onRequest })` for:
 
 Keep this out of the starter default; add it only when a project has a real upstream integration.
 
+### 9. Comboboxes and command palettes
+
+When a section needs a searchable combobox or a command palette, consult [Vercel’s UI SDK](https://github.com/vercel-labs/ui) for examples of keyboard navigation, selection, and focus management. If you adopt its Web Components adapter in that section, check that users can select an item and dismiss the popup by keyboard, both in the offline HTML export and after navigating away and back in the single-file SPA.
+
 ## Suggested adoption order
 
 1. Keep the base starter checks passing: `lint`, `format:check`, `test`, `build`.
 2. Add docs lifecycle once plans start accumulating.
-3. Add SEO metadata before public launch.
-4. Add visual regression when template/design-token churn becomes risky.
+3. Verify site metadata before public launch.
+4. Extend visual coverage for new layouts.
 5. Add CSP and deploy metadata before production traffic.
 6. Extract shared packages only after a second site proves the reuse boundary.
 7. Add mirror/drift checks only for content with a true upstream source of truth.

@@ -12,6 +12,22 @@
    ```
    Details: https://skills.sh/t4sh/skills4sh/agent-memory
 
+## Common tasks
+
+[Set up the optional CMS and component assets](docs/agents/extensions.md)
+
+[Publish a Markdown collection](docs/agents/collections.md) · `npm run collection:add -- posts`
+
+[Section reference](docs/agents/sections.md) · [Author a section](README.md#author-a-section) · `npm run check:sections`
+
+[Choose minimal or showcase setup](README.md#start-a-new-project) · [Troubleshoot setup and builds](docs/agents/troubleshooting.md)
+
+| Task                                                                         | Working example                                                            | Check               |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------- |
+| [Change the default hero](README.md#change-the-default-hero)                 | [Shared copy](src/_data/sections.json) and [homepage](src/pages/index.njk) | `npm run verify`    |
+| [Change only the Fieldnotes hero](README.md#change-only-the-fieldnotes-hero) | [Page data and section call](src/pages/examples/fieldnotes/index.njk)      | `npm run verify`    |
+| [Export a prototype](README.md#try-or-export-a-prototype)                    | [Fieldnotes](src/pages/examples/fieldnotes/index.njk)                      | `npm run build:all` |
+
 ## Hosted previews
 
 Stable demos for `main` · [Cloudflare Pages](https://aceit-kit-starter.pages.dev/) · [GitHub Pages](https://t4sh.github.io/aceit-kit-starter/)
@@ -34,15 +50,15 @@ This is a single-context repo: read root `CONTEXT.md` and root `docs/adr/` when 
 
 ## Tech Stack
 
-| Layer   | Technology                                                                      |
-| ------- | ------------------------------------------------------------------------------- |
-| SSG     | Eleventy v3 + Nunjucks                                                          |
-| CSS     | Tailwind v4 (browser CDN) + custom @layer (tokens, base, components, utilities) |
-| JS      | Vanilla ES6 modules — no bundler                                                |
-| Icons   | Hugeicons, rendered as inline SVG at build time                                 |
-| Fonts   | Self-hosted Inter Variable with system sans, serif, and monospace faces         |
-| Linting | ESLint, Stylelint, Prettier (with jinja-template plugin)                        |
-| Build   | 11ty → `inline-build.mjs` (standalone + SPA)                                    |
+| Layer   | Technology                                                                                                 |
+| ------- | ---------------------------------------------------------------------------------------------------------- |
+| SSG     | Eleventy v3 + Nunjucks                                                                                     |
+| CSS     | Tailwind v4 (browser in dev, compiled in production) + custom @layer (tokens, base, components, utilities) |
+| JS      | Vanilla ES6 modules — no bundler                                                                           |
+| Icons   | Hugeicons, rendered as inline SVG at build time                                                            |
+| Fonts   | Self-hosted Inter Variable with system sans, serif, and monospace faces                                    |
+| Linting | ESLint, Stylelint, Prettier (with jinja-template plugin)                                                   |
+| Build   | 11ty → `inline-build.mjs` (standalone + SPA)                                                               |
 
 ## Project Structure
 
@@ -62,7 +78,7 @@ This is a single-context repo: read root `CONTEXT.md` and root `docs/adr/` when 
 │   │   ├── layouts/          # base.njk, page.njk
 │   │   ├── sections/         # {domain}/{domain}-{nn}.njk
 │   │   └── macros/           # button.njk, etc.
-│   ├── _data/                # site.json, nav.json
+│   ├── _data/                # site.js, nav.json, sections.json
 │   ├── pages/                # .njk page templates
 │   └── assets/               # css/, js/, images/
 ```
@@ -78,15 +94,8 @@ This is a single-context repo: read root `CONTEXT.md` and root `docs/adr/` when 
 7. **Motion-aware.** `prefers-reduced-motion` everywhere. Single IntersectionObserver.
 8. **View Transitions API.** Lifecycle: `{{project-name}}:page-loaded`, `{{project-name}}:before-page-unload` (the `{{project-name}}` token is rewritten by `setup.sh` to the kebab-case slug of the project).
 9. **No bundler.** Vanilla ES6 IIFE, `<script defer>`.
-10. **Production extensions are opt-in.** Keep the scaffold minimal; use `docs/production-extensions.md` when a project needs docs lifecycle, visual regression, SEO/OG generation, CSP hardening, build metadata, shared tokens/chrome packages, or content drift checks.
+10. **Production checks.** See [quality and production checks](README.md#quality-and-production-checks) for visual regression and social images. The [roadmap](docs/production-extensions.md) covers optional extensions.
 
 ## Commands
 
-| Command                    | Description                   |
-| -------------------------- | ----------------------------- |
-| `npm run dev`              | Dev server at localhost:3000  |
-| `npm run build`            | 11ty build → `out/`           |
-| `npm run build:standalone` | Flat HTML → `out-standalone/` |
-| `npm run build:spa`        | SPA → `out-spa/app.html`      |
-| `npm run lint`             | ESLint + Stylelint            |
-| `npm run format`           | Prettier                      |
+Use the [command reference](README.md#commands) for build outputs and local tooling.

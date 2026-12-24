@@ -25,46 +25,32 @@ description: Browse the Aceit Kit Starter sections, see their source files, and 
       </a>
     </div>
     <dl class="section-index">
-      <div>
-        <dt>Navigation and footer</dt>
-        <dd>
-          The chrome on this page comes from
-          <code>sections/nav/nav-01.njk</code>
-          and
-          <code>sections/footer/footer-01.njk</code>
-          . Edit labels and links in
-          <code>src/_data/nav.json</code>
-          .
-        </dd>
-      </div>
-      <div>
-        <dt><a href="{{ '/examples/fieldnotes/#intro' | site_path }}">Hero</a></dt>
-        <dd>
-          The starter uses
-          <code>sections/hero/hero-01.njk</code>
-          with defaults from
-          <code>src/_data/sections.json</code>
-          . Fieldnotes uses
-          <code>hero-02.njk</code>
-          with its own headline, links, and artwork.
-        </dd>
-      </div>
-      <div>
-        <dt><a href="{{ '/examples/fieldnotes/#routes' | site_path }}">Features</a></dt>
-        <dd>
-          <code>sections/features/features-01.njk</code>
-          turns the example’s
-          <code>routes</code>
-          data into a numbered list.
-        </dd>
-      </div>
-      <div>
-        <dt><a href="{{ '/examples/fieldnotes/#pack' | site_path }}">Call to action</a></dt>
-        <dd>
-          <code>sections/cta/cta-01.njk</code>
-          uses a title, description, and button from the page or the section defaults.
-        </dd>
-      </div>
+      {% for entry in sectionRegistry.sections %}
+        <div>
+          <dt>
+            {% if entry.preview %}
+              <a href="{{ entry.preview | site_path | safe_url }}">{{ entry.name }}</a>
+            {% else %}
+              {{ entry.name }}
+            {% endif %}
+          </dt>
+          <dd>
+            <code>{{ entry.source | replace("src/_includes/", "") }}</code>
+            {% if entry.required %}
+              <p>
+                Required ·
+                <code>{{ entry.required | keys | join(", ") }}</code>
+              </p>
+            {% endif %}
+            {% if entry.optional %}
+              <p>
+                Optional ·
+                <code>{{ entry.optional | keys | join(", ") }}</code>
+              </p>
+            {% endif %}
+          </dd>
+        </div>
+      {% endfor %}
     </dl>
     <p>
       Section files live in

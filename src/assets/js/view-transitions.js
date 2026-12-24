@@ -44,6 +44,20 @@
   }
 
   function applyDocument(doc, url, options) {
+    // Only the main element is swapped. Use full navigation when the new page
+    // requires a different script set so that load and cleanup stay paired.
+    const dependencies = (root) =>
+      Array.from(
+        root.querySelectorAll('script[data-component]'),
+        (script) => script.dataset.component
+      )
+        .sort()
+        .join(',');
+    if (dependencies(document) !== dependencies(doc)) {
+      if (options?.popstate) window.location.reload();
+      else window.location.assign(url.href);
+      return;
+    }
     if (!lifecycle.swapMainFromDocument(doc)) {
       throw new Error('Fetched document has no main content');
     }

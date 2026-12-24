@@ -71,7 +71,9 @@
     if (!trimmed) return true;
     if (trimmed.startsWith('//')) return false;
     if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('?')) return true;
-    if (allowImageData && /^data:image\/(png|gif|jpe?g|webp);/i.test(trimmed)) return true;
+    if (allowImageData && /^data:image\/(png|gif|jpe?g|webp|avif);/i.test(trimmed)) return true;
+    // Exported SVGs are image sources only. Keep navigation and embedded documents blocked.
+    if (allowImageData && /^data:image\/svg\+xml;base64,/i.test(trimmed)) return true;
     return /^(https?|mailto|tel):/i.test(trimmed);
   }
 

@@ -1,0 +1,7 @@
+{% if collections.recipeLists.length %}
+  <nav aria-label="Collections" class="container section starter-links">
+    {% for listing in collections.recipeLists %}
+      <a class="btn btn--outline" href="{{ listing.url | site_path }}">{{ listing.data.title }}</a>
+    {% endfor %}
+  </nav>
+{% endif %}

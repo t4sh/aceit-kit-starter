@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import { AxeBuilder } from '@axe-core/playwright';
+import { minimal } from './lib/mode.mjs';
 import { chromium } from 'playwright';
 import { startStaticServer } from './lib/static-server.mjs';
 
-const routes = ['/', '/about/', '/sections/', '/examples/fieldnotes/', '/404.html'];
+const routes = minimal
+  ? ['/', '/404.html']
+  : ['/', '/about/', '/sections/', '/examples/fieldnotes/', '/404.html'];
 const scenarios = [
   { name: 'desktop', viewport: { width: 1280, height: 800 }, reducedMotion: 'no-preference' },
   { name: 'mobile', viewport: { width: 390, height: 844 }, reducedMotion: 'no-preference' },

@@ -1,0 +1,22 @@
+{% set entries = collections.recipeEntries | collectionItems(collectionKind) %}
+
+{% if entries.length %}
+  <div data-filter-tools hidden>
+    <label for="filter-entries">Search {{ collectionLabel | lower }}</label>
+    <div class="form-field">
+      <input id="filter-entries" type="search" autocomplete="off" />
+    </div>
+    <p role="status" data-filter-status></p>
+  </div>
+  <ul class="starter-library" data-entry-list role="list">
+    {% for record in entries %}
+      <li>
+        <h2><a href="{{ record.item.url | site_path }}">{{ record.item.data.title }}</a></h2>
+        <p><small>{{ record.byline }}</small></p>
+        <p>{{ record.item.data.description }}</p>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>No entries yet.</p>
+{% endif %}
