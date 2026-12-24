@@ -1,0 +1,15 @@
+---
+layout: layouts/page.njk
+---
+
+<article class="section container container--narrow starter-library">
+  {% if not listing %}
+    <p><a href="{{ collectionUrl | site_path }}">All {{ collectionLabel }}</a></p>
+  {% endif %}
+  <h1>{{ title }}</h1>
+  <p>{{ description }}</p>
+  {% if not listing %}
+    <p>{{ collections.recipeEntries | entryByline(page.url) }}</p>
+  {% endif %}
+  {{ content | safe }}
+</article>

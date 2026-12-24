@@ -10,6 +10,10 @@
   "htmlWhitespaceSensitivity": "ignore",
   "overrides": [
     {
+      "files": ["src/_data/sectionRegistry.json"],
+      "options": { "parser": "json-stringify" }
+    },
+    {
       "files": ["*.njk"],
       "options": {
         "parser": "jinja-template"

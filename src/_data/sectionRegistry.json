@@ -1,0 +1,142 @@
+{
+  "types": {
+    "action": {
+      "required": {
+        "label": "text"
+      },
+      "optional": {
+        "href": "url",
+        "variant": [
+          "primary",
+          "secondary",
+          "outline",
+          "ghost",
+          "link",
+          "destructive"
+        ],
+        "size": [
+          "xs",
+          "sm",
+          "lg",
+          "icon"
+        ],
+        "icon": "text",
+        "iconOnly": "boolean",
+        "attrs": "object"
+      }
+    },
+    "feature": {
+      "required": {
+        "title": "text",
+        "description": "text",
+        "detail": "text"
+      }
+    },
+    "link": {
+      "required": {
+        "label": "text",
+        "url": "url"
+      }
+    }
+  },
+  "sections": [
+    {
+      "id": "hero-01",
+      "name": "Introductory hero",
+      "source": "src/_includes/sections/hero/hero-01.njk",
+      "example": "src/pages/index.njk",
+      "input": "hero",
+      "required": {
+        "title": "text",
+        "subtitle": "text"
+      },
+      "optional": {
+        "actions": "action[]",
+        "variant": "text"
+      },
+      "preview": "/"
+    },
+    {
+      "id": "hero-02",
+      "name": "Split hero",
+      "source": "src/_includes/sections/hero/hero-02.njk",
+      "example": "src/pages/examples/fieldnotes/index.njk",
+      "input": "hero",
+      "required": {
+        "title": "text",
+        "subtitle": "text"
+      },
+      "optional": {
+        "actions": "action[]",
+        "visual": "include",
+        "variant": "text"
+      },
+      "preview": "/examples/fieldnotes/#intro"
+    },
+    {
+      "id": "features-01",
+      "name": "Numbered features",
+      "source": "src/_includes/sections/features/features-01.njk",
+      "example": "src/pages/examples/fieldnotes/index.njk",
+      "input": "routes",
+      "required": {
+        "id": "id",
+        "title": "text",
+        "description": "text",
+        "items": "feature[]"
+      },
+      "optional": {
+        "visual": "include",
+        "variant": "text"
+      },
+      "preview": "/examples/fieldnotes/#routes"
+    },
+    {
+      "id": "cta-01",
+      "name": "Call to action",
+      "source": "src/_includes/sections/cta/cta-01.njk",
+      "example": "src/pages/examples/fieldnotes/index.njk",
+      "input": "cta",
+      "required": {
+        "title": "text",
+        "description": "text",
+        "buttonText": "text",
+        "buttonHref": "url"
+      },
+      "optional": {
+        "buttonVariant": [
+          "primary",
+          "secondary",
+          "outline",
+          "ghost",
+          "link",
+          "destructive"
+        ],
+        "variant": "text"
+      },
+      "preview": "/examples/fieldnotes/#pack"
+    },
+    {
+      "id": "nav-01",
+      "name": "Main navigation",
+      "source": "src/_includes/sections/nav/nav-01.njk",
+      "example": "src/pages/index.njk",
+      "input": "nav",
+      "required": {
+        "items": "link[]"
+      },
+      "preview": "/"
+    },
+    {
+      "id": "footer-01",
+      "name": "Footer navigation",
+      "source": "src/_includes/sections/footer/footer-01.njk",
+      "example": "src/pages/index.njk",
+      "input": "nav",
+      "required": {
+        "items": "link[]"
+      },
+      "preview": "/"
+    }
+  ]
+}

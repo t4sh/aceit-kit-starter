@@ -1,0 +1,10 @@
+---
+layout: layouts/page.njk
+title: Home
+description: An introduction to the project.
+permalink: /
+---
+
+{% from "macros/section.njk" import renderSection with context %}
+{{ renderSection("hero") }}
+{% include "collection-links.njk" %}

@@ -1,0 +1,14 @@
+{
+  "/404": {
+    "title": "Page not found",
+    "description": "The requested page could not be found.",
+    "file": "src/assets/images/og/404.png",
+    "hash": "bbb38a9c4ae0396050439ed5bf22afd46312100567e8716bf53ff74290bd1d36"
+  },
+  "/": {
+    "title": "Home",
+    "description": "An introduction to the project.",
+    "file": "src/assets/images/og/index.png",
+    "hash": "832bc094432e4490f10ba80c41a0b05e0b82a330b5c04e6fac0b5881ae2c666a"
+  }
+}

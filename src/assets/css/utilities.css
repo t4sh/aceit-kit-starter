@@ -83,4 +83,54 @@
   [data-observe~='stagger'] > * {
     transition-delay: calc(var(--stagger-index, 0) * 80ms);
   }
+
+  /* A take-along guide, also used by the self-contained HTML download. */
+  @media print {
+    body:has(.fieldnotes) {
+      color-scheme: light;
+      background: Canvas;
+    }
+
+    body:has(.fieldnotes) > :is(header, footer, .skip-link),
+    .fieldnotes :is(.btn, .fieldnotes-styles, .fieldnotes-footer) {
+      display: none;
+    }
+
+    .fieldnotes {
+      min-height: 0;
+      background: Canvas;
+    }
+
+    .fieldnotes :is(.fieldnotes-header, .split-hero, #routes, #pack > .section) {
+      padding-block: var(--space-3);
+      background: transparent;
+    }
+
+    .fieldnotes .split-hero-copy,
+    .fieldnotes #routes > .container {
+      display: block;
+    }
+
+    .fieldnotes .split-hero h1 {
+      margin-block-end: var(--space-2);
+      font-size: var(--text-3xl);
+    }
+
+    .fieldnotes .feature-rows,
+    .fieldnotes .feature-rows li + li,
+    .fieldnotes .feature-rows-visual {
+      margin-block-start: var(--space-3);
+    }
+
+    .fieldnotes .feature-rows li,
+    .fieldnotes-map,
+    .fieldnotes #pack {
+      break-inside: avoid;
+    }
+
+    .fieldnotes #pack > .section {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }

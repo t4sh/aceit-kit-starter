@@ -2,14 +2,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
+import { minimal } from './lib/mode.mjs';
 import { chromium } from 'playwright';
 import { startStaticServer } from './lib/static-server.mjs';
 
 const cases = [
   ['home-desktop', '/', { width: 1280, height: 800 }],
   ['home-mobile', '/', { width: 390, height: 844 }],
-  ['about-desktop', '/about/', { width: 1280, height: 800 }],
-  ['about-mobile', '/about/', { width: 390, height: 844 }],
+  ...(minimal
+    ? []
+    : [
+        ['about-desktop', '/about/', { width: 1280, height: 800 }],
+        ['about-mobile', '/about/', { width: 390, height: 844 }],
+      ]),
 ];
 const baselineRoot = path.resolve(process.env.VISUAL_BASELINE_DIR || 'visual/baselines');
 const currentRoot = path.resolve(process.env.VISUAL_CURRENT_DIR || 'visual/current');

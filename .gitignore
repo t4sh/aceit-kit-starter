@@ -1,5 +1,6 @@
 # ── Build outputs ─────────────────────────────────────────────
 out/
+out-cms/
 out_*/
 out-standalone/
 out-spa/

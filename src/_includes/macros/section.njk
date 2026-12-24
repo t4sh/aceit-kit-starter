@@ -4,7 +4,7 @@
   Interface:
     {% from "macros/section.njk" import renderSection with context %}
     {{ renderSection("hero") }}
-    {{ renderSection("cta", "02") }}
+    {{ renderSection("hero", "02", hero) }}
     {{ renderSection("cta", "", cta) }}
 
   Variant defaults live in src/_data/sections.json. Pass structured page-level
@@ -12,9 +12,7 @@
 #}
 
 {% macro renderSection(domain, variant, config) %}
-  {%- set sectionDefaults = sections[domain] or {} -%}
-  {%- set sectionConfig = config or sectionDefaults -%}
-  {%- set chosenVariant = variant or sectionConfig.variant or sectionDefaults.variant or "01" -%}
-  {%- set sectionFile = "sections/" + domain + "/" + domain + "-" + chosenVariant + ".njk" -%}
-  {% include sectionFile %}
+  {%- set resolved = domain | resolveSection(variant, config, sections, page.inputPath) -%}
+  {%- set sectionConfig = resolved.value -%}
+  {% include resolved.file %}
 {% endmacro %}

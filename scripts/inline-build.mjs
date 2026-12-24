@@ -148,6 +148,7 @@ function fileToBase64DataUri(filePath) {
       gif: 'image/gif',
       svg: 'image/svg+xml',
       webp: 'image/webp',
+      avif: 'image/avif',
       ico: 'image/x-icon',
       woff2: 'font/woff2',
       woff: 'font/woff',
@@ -172,26 +173,22 @@ function flattenPath(relPath) {
 }
 
 function urlToFlat(url) {
-  let hash = '';
-  const hashIdx = url.indexOf('#');
-  if (hashIdx !== -1) {
-    hash = url.slice(hashIdx);
-    url = url.slice(0, hashIdx);
-  }
+  const [, pathname, suffix] = url.match(/^([^?#]*)(.*)$/s);
+  url = pathname;
   let path = url.startsWith('/') ? url.slice(1) : url;
   if (path.endsWith('/')) path = path.slice(0, -1);
-  if (!path) return 'index.html' + hash;
-  return path.replace(/\//g, '-') + '.html' + hash;
+  if (!path) return 'index.html' + suffix;
+  return path.replace(/\//g, '-') + '.html' + suffix;
 }
 
 function rewriteLinksToFlat(html) {
   html = html.replace(/((?:href|src)=["'])\/assets\//gi, '$1assets/');
   html = html.replace(
-    /href="(\/(?!assets\/)[^"]*?)"/gi,
+    /href="(\/(?!\/|assets\/)[^"]*?)"/gi,
     (_match, url) => `href="${urlToFlat(url)}"`
   );
   html = html.replace(
-    /href='(\/(?!assets\/)[^']*?)'/gi,
+    /href='(\/(?!\/|assets\/)[^']*?)'/gi,
     (_match, url) => `href='${urlToFlat(url)}'`
   );
   return html;
@@ -239,6 +236,9 @@ function inlineCSS(html, htmlDir, outputDir) {
   });
 }
 
+// The SPA uses the home shell, but later routes may need additional scripts.
+const spaComponents = new Map();
+
 function inlineJS(html, htmlDir) {
   return html.replace(/<script\s+[^>]*src=["']([^"']+)["'][^>]*><\/script>/gi, (match, src) => {
     if (src.startsWith('http://') || src.startsWith('https://')) return match;
@@ -248,14 +248,27 @@ function inlineJS(html, htmlDir) {
       console.warn(`  [inline] missing JS: ${src} (kept as external <script>)`);
       return match;
     }
-    return `<script>/* inlined: ${src} */\n${js}\n</script>`;
+    const inline = `<script>/* inlined: ${src} */\n${js}\n</script>`;
+    if (SPA_MODE && match.includes('data-component=')) {
+      spaComponents.set(src, inline);
+      return '';
+    }
+    return inline;
   });
 }
 
 function inlineImages(html, htmlDir) {
   return html.replace(/(<img\s+[^>]*src=["'])([^"']+)(["'][^>]*>)/gi, (match, pre, src, post) => {
-    if (src.startsWith('http') || src.startsWith('data:')) return match;
-    const imgPath = resolveAssetPath(src, htmlDir);
+    if (/^(?:[a-z][\w+.-]*:|\/\/)/i.test(src)) return match;
+    // Markdown encodes spaces and non-ASCII filenames in local upload URLs.
+    let imgPath;
+    try {
+      const path = decodeURIComponent(src.split(/[?#]/, 1)[0]);
+      imgPath = resolveAssetPath(path, htmlDir);
+    } catch {
+      return match;
+    }
+    if (relative(OUT_DIR, imgPath).startsWith('..')) return match;
     const dataUri = fileToBase64DataUri(imgPath);
     if (!dataUri) {
       console.warn(`  [inline] missing image: ${src} (kept as external <img>)`);
@@ -292,8 +305,18 @@ function minifyHTML(html) {
     .join('');
 }
 
+// Exports can run in a separate shell from the prefixed site build.
+function readExportPage(filePath) {
+  const html = disk.readText(filePath);
+  const prefix = html.match(/<meta name="site-path-prefix" content="([^"]+)"/)?.[1];
+  if (!prefix) return html;
+  return html.replace(/(\s(?:href|src)=["'])(\/[^"']*)/gi, (match, attr, url) =>
+    url.startsWith(prefix + '/') ? attr + url.slice(prefix.length) : match
+  );
+}
+
 function processFile(filePath) {
-  let html = disk.readText(filePath);
+  let html = readExportPage(filePath);
   const htmlDir = dirname(filePath);
   html = inlineCSS(html, htmlDir);
   html = html.replace(
@@ -363,12 +386,9 @@ function slugify(route) {
   return route.replace(/^\//, '').replace(/\/$/g, '').replace(/\//g, '-') || 'home';
 }
 
-function escapeAttr(str) {
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+// The title already contains HTML entities. Preserve them when moving it to data-title.
+function titleAttribute(str) {
+  return str.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 function buildSPA() {
@@ -419,7 +439,7 @@ function buildSPA() {
       .replace(/\\/g, '/');
     const route = '/' + relPath;
 
-    let html = disk.readText(file);
+    let html = readExportPage(file);
     html = inlineJS(html, dirname(file));
 
     const mainMatch = html.match(/<main[^>]*>([\s\S]*?)<\/main>/i);
@@ -428,7 +448,11 @@ function buildSPA() {
     const titleMatch = html.match(/<title>([^<]*)<\/title>/i);
     const title = titleMatch ? titleMatch[1] : relPath || 'Home';
 
-    pages.push({ route: route || '/', title, content: minifyHTML(mainMatch[1]) });
+    pages.push({
+      route: route || '/',
+      title,
+      content: minifyHTML(inlineImages(mainMatch[1], dirname(file))),
+    });
   }
 
   console.log(`  Found ${pages.length} pages to bundle.`);
@@ -457,13 +481,14 @@ ${headContent}
 <body${bodyAttrs}>
 <script>window.PageLifecycleMode = 'spa';</script>
 ${shellBeforeHash}
-  <main id="main-content"></main>
+  <main id="main-content" tabindex="-1"></main>
 ${shellAfterHash}
+${[...spaComponents.values()].join('\n')}
 
 `;
 
   for (const p of pages) {
-    spaHTML += `  <template id="page-${slugify(p.route)}" data-route="${p.route}" data-title="${escapeAttr(p.title)}">${p.content}</template>\n`;
+    spaHTML += `  <template id="page-${slugify(p.route)}" data-route="${p.route}" data-title="${titleAttribute(p.title)}">${p.content}</template>\n`;
   }
 
   spaHTML += `
@@ -493,7 +518,7 @@ ${shellAfterHash}
 
   function navigate() {
     var parts = window.location.hash.slice(1).split('#', 2);
-    var hash = parts[0] || '/';
+    var hash = parts[0].split('?')[0] || '/';
     var tpl = routeMap[hash] || routeMap['/'];
 
     if (!tpl) return;
@@ -524,6 +549,7 @@ ${shellAfterHash}
     var target = href && href.startsWith('#') && document.getElementById(href.slice(1));
     if (target) {
       e.preventDefault();
+      target.focus({ preventScroll: true });
       target.scrollIntoView();
       return;
     }

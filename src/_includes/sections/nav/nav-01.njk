@@ -1,3 +1,4 @@
+{%- set nav = nav | sectionInput("nav-01", page.inputPath) -%}
 {# Navigation — Top bar (nav-01) #}
 {% from "macros/button.njk" import button %}
 {%- set here = page.url | normalize_path -%}

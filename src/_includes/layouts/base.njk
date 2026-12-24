@@ -23,6 +23,7 @@
 
     <title>{% if title %}{{ title }} · {% endif %}{{ site.name }}</title>
     <meta name="description" content="{{ description or site.description }}" />
+    {% if site.pathPrefix %}<meta name="site-path-prefix" content="{{ site.pathPrefix }}" />{% endif %}
     <meta name="site-build-id" content="{{ build.id }}" />
     <meta name="site-build-sha" content="{{ build.sha }}" />
     {% if site.indexable %}
@@ -119,10 +120,12 @@
     {% if not portableExample %}
     {# -- JS modules (deferred) --------------------------------------------- #}
     <script defer src="{{ '/assets/js/page-lifecycle.js' | site_path }}?v={{ build.id }}"></script>
-    <script defer src="{{ '/assets/js/observer.js' | site_path }}?v={{ build.id }}"></script>
     <script defer src="{{ '/assets/js/theme-toggle.js' | site_path }}?v={{ build.id }}"></script>
     <script defer src="{{ '/assets/js/view-transitions.js' | site_path }}?v={{ build.id }}"></script>
     <script defer src="{{ '/assets/js/mobile-menu.js' | site_path }}?v={{ build.id }}"></script>
+    {% for script in content | componentAssets %}
+    <script data-component="{{ script }}" defer src="{{ ('/assets/js/' ~ script ~ '.js') | site_path }}?v={{ build.id }}"></script>
+    {% endfor %}
     {% if site.analyticsEnabled %}
       <script defer src="{{ '/assets/js/analytics.js' | site_path }}?v={{ build.id }}"></script>
     {% endif %}

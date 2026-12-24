@@ -6,6 +6,45 @@ An Eleventy and Tailwind CSS v4 starter for HTML prototypes, with reusable Nunju
 
 ![The Fieldnotes example in Paper and Ink, with the same layout and artwork](docs/fieldnotes-preview.webp)
 
+## Optional editor and component assets
+
+Run `npm run cms:build -- --demo` to generate a browser-only Sveltia CMS demo under `out-cms/admin/`. The public site stays separate. See [editor setup and component loading](docs/agents/extensions.md) for GitHub configuration, editable content and asset rules.
+
+## Publish a collection
+
+Run `npm run collection:add -- posts` to create a posts listing and a sample Markdown entry. Add another file under `src/pages/posts/` to publish it. See the [collection recipes](docs/agents/collections.md) for projects, posts, team members, products, releases and testimonials.
+
+## Author a section
+
+Use the [section reference](docs/agents/sections.md) to choose a variant. The [section library](src/pages/sections/index.njk) shows the same required and optional fields with links to live examples.
+
+To add a variant, create its numbered Nunjucks file and register the matching ID, source, example and input fields in [sectionRegistry.json](src/_data/sectionRegistry.json). The section macro validates the selected variant before including it. Passing a third argument replaces the shared data, so include every required field.
+
+Run `npm run sections:generate` after changing the registry. Run `npm run check:sections` to check the reference and render the site with validation enabled. Setup generates a reference for the selected mode. The full project check includes these checks.
+
+## Start a new project
+
+From the template root, choose one mode.
+
+```bash
+bash setup.sh "My Project" --minimal
+bash setup.sh "My Project" --showcase
+```
+
+Both commands create `../my-project`. Run only one per destination. To choose a different location, pass a new directory outside the template as the third argument. Its parent must exist. Setup leaves the template untouched and refuses to overwrite an existing folder.
+
+- **Minimal** keeps the homepage, 404 page, tokens, layouts, sections and export tools. It omits Fieldnotes, its download, the section gallery and Quick start.
+- **Showcase** includes every example, the download and their verification checks.
+
+```bash
+cd ../my-project
+npm ci
+npm run verify
+npm run dev
+```
+
+The original one-argument setup below still renames the template in place and installs dependencies. See [troubleshooting](docs/agents/troubleshooting.md) for setup and build failures.
+
 ## Quick start
 
 Requires Node.js 24 or newer, npm, Bash, and Perl.
@@ -26,9 +65,25 @@ src/
 └── assets/css/          Design tokens, styles, and utilities
 ```
 
+## Hero recipes
+
+### Change the default hero
+
+1. In [sections.json](src/_data/sections.json), change `hero.title` to “Plan your next trip” and edit `hero.subtitle`.
+2. Check the [homepage](src/pages/index.njk). Its heading and introduction follow the defaults. The template preview supplies its own action links.
+3. Open Fieldnotes. Its heading still comes from its own page data. Run `npm run verify`.
+
+### Change only the Fieldnotes hero
+
+1. In [Fieldnotes](src/pages/examples/fieldnotes/index.njk), change the nested `hero.title` to “Walk the river trail”. The top-level `title` sets the page title.
+2. Keep the rest of the `hero` block, including `actions`. The [section macro](src/_includes/macros/section.njk) uses the third argument as the complete content for variant `02`.
+3. Check the heading in Fieldnotes and its **Download HTML** copy. The homepage still uses the shared title. Run `npm run verify`.
+
 ## Try or export a prototype
 
 [Fieldnotes](https://t4sh.github.io/aceit-kit-starter/examples/fieldnotes/) combines a hero, feature list, and call to action. Paper and Ink change the same page's tokens. Use **Download HTML** in the [section library](https://t4sh.github.io/aceit-kit-starter/sections/) to save the example and open it offline.
+
+Print Fieldnotes before a walk to take the route descriptions, timings, map, and packing note with you. Its print layout draws on the article printing example in [Matter for Web](https://www.getmatter.com/web-app/).
 
 ```bash
 npm run build:production
@@ -68,7 +123,7 @@ network requests itself; a project-specific integration can listen for
 ## Quality and production checks
 
 ```bash
-npm run verify          # content, design, production build, artifact checks, tests
+npm run verify          # content, design, build, tests, links, anchors and reachability
 npm run check:a11y      # public pages × desktop/mobile/reduced-motion
 npm run check:visual    # four lightweight screenshot comparisons
 npm run og:generate     # deterministic 1200×630 per-route PNG images
@@ -84,7 +139,7 @@ images and still compares other routes with the base revision. Refresh local scr
 
 ## What You Get
 
-- **3 output formats** — dev server, standalone HTML files, single-file SPA
+- **3 output formats** — static site, standalone HTML files, single-file SPA
 - **Pluggable design system** — swap `tokens.css` to change Material v3, Basecoat, or custom
 - **Reusable sections** — Nunjucks partials with numbered variants (hero-01, hero-02, etc.)
 - **Motion-aware** — `prefers-reduced-motion` respected everywhere, single IntersectionObserver
@@ -100,17 +155,19 @@ Create a new `.njk` file in `src/pages/`:
 ---
 layout: layouts/page.njk
 title: My Page
+description: A short introduction to my project.
 ---
 
-{% include "sections/hero/hero-01.njk" %}
+{% from "macros/section.njk" import renderSection with context %}
+{{ renderSection("hero") }}
 
 <section class="section">
   <div class="container">
-    <h1>Your content here</h1>
+    <h2>Your content here</h2>
   </div>
 </section>
 
-{% include "sections/cta/cta-01.njk" %}
+{{ renderSection("cta") }}
 ```
 
 ## Adding Sections
@@ -120,7 +177,7 @@ Create in `src/_includes/sections/{domain}/{domain}-{nn}.njk`:
 ```
 sections/
 ├── hero/hero-01.njk       ← exists
-├── hero/hero-02.njk       ← add your variant
+├── hero/hero-02.njk       ← Fieldnotes
 ├── pricing/pricing-01.njk ← add a new domain
 └── features/features-01.njk
 ```
@@ -161,7 +218,7 @@ Drop raw HTML/React/prototype files into `source-reference/`. AI agents can conv
 
 ## Production Extensions
 
-Keep the starter minimal by default. When a project grows toward production, use [docs/production-extensions.md](docs/production-extensions.md) as the opt-in roadmap for docs lifecycle, visual regression, SEO/OG generation, CSP hardening, build metadata, shared tokens/chrome packages, and content drift checks.
+See the [production roadmap](docs/production-extensions.md) for optional additions such as a version banner, a content security policy, or shared tokens across sites.
 
 ## Commands
 
@@ -172,7 +229,8 @@ Keep the starter minimal by default. When a project grows toward production, use
 | `npm run build:production` | Compiled Tailwind + 11ty      |
 | `npm run build:standalone` | Flat HTML → `out-standalone/` |
 | `npm run build:spa`        | SPA → `out-spa/app.html`      |
-| `npm run verify`           | Full standalone quality gate  |
+| `npm run build:all`        | Prototype, flat HTML and SPA  |
+| `npm run verify`           | Tests and production checks   |
 | `npm run lint`             | ESLint + Stylelint            |
 | `npm run format`           | Prettier                      |
 

@@ -13,6 +13,11 @@
 # ─────────────────────────────────────────────────────────────────
 set -euo pipefail
 
+# Explicit modes scaffold a fresh sibling. Keep the original one-name setup in place.
+if [ "$#" -gt 1 ] || [[ "${1:-}" == --* ]]; then
+  exec node "$(dirname "$0")/scripts/setup.mjs" "$@"
+fi
+
 if [ -z "${1:-}" ]; then
   echo "Usage: bash setup.sh \"My Project Name\""
   echo ""

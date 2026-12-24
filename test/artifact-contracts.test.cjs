@@ -56,13 +56,15 @@ test('the public demo links to its repository and a self-contained HTML download
     gallery,
     /href="\/aceit-kit-starter\/assets\/downloads\/fieldnotes"\s+download="fieldnotes\.html"/
   );
-  for (const html of [home, gallery, readFileSync('out/examples/fieldnotes/index.html', 'utf8')]) {
-    assert.match(
-      html,
-      /href="https:\/\/github\.com\/t4sh\/aceit-kit-starter"[\s\S]*?title="View repository on GitHub"[^>]*>\s*<svg\b/
-    );
+  const example = readFileSync('out/examples/fieldnotes/index.html', 'utf8');
+  const isTemplate = Boolean(require('../src/_data/site.js').templateUrl);
+  for (const html of [home, gallery, example]) {
+    const repoLink =
+      /href="https:\/\/github\.com\/t4sh\/aceit-kit-starter"[\s\S]*?title="View repository on GitHub"[^>]*>\s*<svg\b/;
+    assert.equal(repoLink.test(html), isTemplate);
   }
-  assert.match(download, /<h1[^>]*>Take the long way\.<\/h1>/);
+  const heading = example.match(/<h1\b[^>]*>.*?<\/h1>/s);
+  assert.ok(heading && download.includes(heading[0]));
   assert.match(download, /\.fieldnotes:has\(#style-ink:checked\)/);
   assert.doesNotMatch(download, /<link[^>]+rel="stylesheet"|<script[^>]+src=/i);
   assert.doesNotMatch(download, /inter-latin-variable\.woff2/);
@@ -76,12 +78,19 @@ test('the public demo links to its repository and a self-contained HTML download
   assert.match(readFileSync('out/assets/licenses/hugeicons-MIT.txt', 'utf8'), /MIT License/i);
 });
 
-test('build verification rejects missing referenced assets', () => {
+test('build verification rejects missing page and asset links under a site prefix', () => {
   run('npm', ['run', 'build']);
   rmSync('out/assets/css/tokens.css');
+  rmSync('out/about/index.html');
   assert.throws(
     () => run('npm', ['run', 'verify:build']),
-    (error) => `${error.stdout || ''}${error.stderr || ''}`.includes('missing referenced asset')
+    (error) => {
+      const output = `${error.stdout || ''}${error.stderr || ''}`;
+      return (
+        output.includes('missing referenced asset') &&
+        output.includes('missing referenced page /about/')
+      );
+    }
   );
 });
 

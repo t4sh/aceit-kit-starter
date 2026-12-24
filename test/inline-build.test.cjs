@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const { readFileSync } = require('node:fs');
 const test = require('node:test');
+const { checkLinks } = require('../scripts/check-links.cjs');
 
 function run(command, args) {
   execFileSync(command, args, {
@@ -15,6 +16,7 @@ test('standalone build flattens page routes and keeps section overrides', () => 
   run('npm', ['run', 'build']);
   run('npm', ['run', 'build:standalone']);
 
+  assert.deepEqual(checkLinks('out-standalone', { portable: true }), []);
   const about = readFileSync('out-standalone/about.html', 'utf8');
   assert.match(about, /Ready to build\?/);
   assert.doesNotMatch(about, /Ready to get started\?/);
